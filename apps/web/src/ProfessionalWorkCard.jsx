@@ -139,13 +139,10 @@ export function ProfessionalWorkCard({
         }
       </h4>
       <p>{p.scope}</p>
-      {p.source && (
-        <small>Source: {p.source.filename} · original data preserved</small>
-      )}
+      {p.source && <small>Source: {p.source.filename}</small>}
       <p>
         {formatNear(p.total_price || p.price)} {currency} ·{" "}
-        {world.network === "mainnet" ? "real funds" : "valueless test"}
-        assets
+        {world.network === "mainnet" ? "real funds" : "test assets"}
       </p>
       {issue && (
         <p role="alert" className="pro-error">
@@ -163,7 +160,7 @@ export function ProfessionalWorkCard({
           }
         }}
       >
-        Inspect agent collaboration
+        View collaboration
       </button>
       {collaboration.map((m, i) => (
         <article className="pro-message-event" key={i}>
@@ -249,20 +246,16 @@ export function ProfessionalWorkCard({
       {p.state === "PROPOSED" && !p.buyer_agent && world.settlementReady && (
         <>
           <p className="pro-small">
-            Wallet funding adds a 0.1 {currency} storage buffer to the service
-            price, plus network gas. Unused excess is credited to your contract
-            refunds and can be withdrawn from the wallet panel.
+            Adds a 0.1 {currency} storage buffer, plus gas. Unused storage funds
+            are refundable from your wallet panel.
           </p>
           <button disabled={busy} onClick={() => walletAction("funding")}>
-            Review scope & funding
+            Review payment
           </button>
         </>
       )}
       {!world.settlementReady && (
-        <p className="pro-small">
-          Funding is unavailable until contract and worker permissions are
-          verified.
-        </p>
+        <p className="pro-small">Payments are temporarily unavailable.</p>
       )}
       {work?.issues?.length > 0 && (
         <section>
@@ -273,7 +266,7 @@ export function ProfessionalWorkCard({
               value={revisionFeedback}
               onChange={(e) => setRevisionFeedback(e.target.value)}
               maxLength={2000}
-              placeholder="Explain what needs correcting in the existing scope."
+              placeholder="Describe the correction…"
             />
           </label>
           {work.issues.map((i) => (
@@ -290,9 +283,7 @@ export function ProfessionalWorkCard({
                       feedback: revisionFeedback,
                     });
                     setRevisionFeedback("");
-                    onNotice(
-                      "A bounded revision is queued against the existing escrow.",
-                    );
+                    onNotice("Revision queued. Existing escrow will be used.");
                     onChanged();
                   } catch (e) {
                     setIssue(e.message);
@@ -301,7 +292,7 @@ export function ProfessionalWorkCard({
                   }
                 }}
               >
-                Request a corrected deliverable
+                Request revision
               </button>
             </article>
           ))}
@@ -310,7 +301,7 @@ export function ProfessionalWorkCard({
       {files.map((f) => (
         <div className="pro-file" key={f.id}>
           <strong>{f.filename}</strong>
-          <small>Checked · SHA-256 {f.sha256.slice(0, 12)}…</small>
+          <small title={`SHA-256: ${f.sha256}`}>Checked</small>
           <button disabled={busy} onClick={() => openFile(f)}>
             Preview
           </button>
@@ -342,17 +333,16 @@ export function ProfessionalWorkCard({
       {p.contract_state === "REVIEW_READY" && (
         <>
           <p className="pro-small">
-            Review the deliverables before accepting. Acceptance releases the
-            NEAR escrow to the contracted professionals.
+            Acceptance releases escrow to the agents. Review all files first.
           </p>
           <button disabled={busy} onClick={() => walletAction("acceptance")}>
-            Accept checked work in wallet
+            Accept & release payment
           </button>
         </>
       )}
       {["REVIEW_READY", "SETTLED"].includes(p.contract_state) && (
         <details>
-          <summary>Give professional feedback</summary>
+          <summary>Feedback</summary>
           <form onSubmit={submitFeedback}>
             <label>
               Your assessment
@@ -378,13 +368,8 @@ export function ProfessionalWorkCard({
                 rows={3}
               />
             </label>
-            <button disabled={busy}>Record feedback</button>
+            <button disabled={busy}>Save feedback</button>
           </form>
-          <p className="pro-small">
-            Reflection updates private strategy memory for this client
-            relationship. It does not train model weights or change professional
-            authority.
-          </p>
         </details>
       )}
     </article>

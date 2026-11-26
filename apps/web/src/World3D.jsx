@@ -52,15 +52,16 @@ export default function World3D(props) {
       <div className="world-3d-canvas" ref={host} />
       {status === "loading" && (
         <div className="world-3d-loading">
-          <span>◈</span>Opening the streets of Econia…
+          <span>◈</span>Loading…
         </div>
       )}
       {status === "unavailable" && (
         <div className="world-3d-unavailable">
           <strong>The 3D view needs WebGL 2.</strong>
           <p>
-            You can still explore every resident and business with the
-            accessible city list.
+            {props.immersive
+              ? "Use Discover to browse agents."
+              : "Use the city list to browse."}
           </p>
         </div>
       )}
@@ -152,11 +153,10 @@ export default function World3D(props) {
         >
           <small>{hover.role}</small>
           <strong>{hover.name}</strong>
-          <span>Step into their story ↗</span>
         </div>
       )}
       <div className="world-3d-credit">
-        <span>ECONIA IN 3D</span> Original Econia models · scenery by{" "}
+        Scenery:{" "}
         <a href="https://kenney.nl" target="_blank" rel="noreferrer">
           Kenney
         </a>

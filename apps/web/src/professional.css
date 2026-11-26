@@ -62,12 +62,6 @@
   border-radius: 14px;
   box-shadow: 0 8px 30px #223b3420;
 }
-.pro-brand small {
-  display: block;
-  letter-spacing: 2px;
-  font-size: 8px;
-  margin-top: 4px;
-}
 .pro-top > div {
   display: flex;
   gap: 12px;
@@ -119,11 +113,11 @@
   animation: pro-enter 0.22s ease-out;
 }
 .pro-panel h2 {
-  font:
-    36px/1.12 Georgia,
-    serif;
-  letter-spacing: -1px;
-  margin: 12px 0 20px;
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.4px;
+  margin: 4px 0 20px;
 }
 .pro-panel h3 {
   font-size: 15px;
@@ -132,8 +126,7 @@
 .pro-panel p {
   color: #5c685f;
 }
-.pro-panel > small,
-.pro-welcome > small {
+.pro-panel > small {
   font-size: 9px;
   letter-spacing: 2px;
   color: #6c7b6e;
@@ -147,32 +140,6 @@
   font-size: 24px;
   padding: 0 8px;
   color: #768075;
-}
-.pro-welcome {
-  position: absolute;
-  left: 44px;
-  bottom: 140px;
-  width: 390px;
-  padding: 30px;
-  background: #faf7edee;
-  box-shadow: 0 15px 50px #263f3520;
-  border: 1px solid #ffffff80;
-  border-radius: 20px;
-  z-index: 10;
-}
-.pro-welcome h1 {
-  font:
-    45px/1.1 Georgia,
-    serif;
-  letter-spacing: -1.5px;
-  margin: 18px 0;
-}
-.pro-welcome p {
-  max-width: 29ch;
-  color: #607063;
-}
-.professional-app .pro-welcome > button:not(.pro-close) {
-  margin-top: 10px;
 }
 .professional-app .pro-text-button {
   background: transparent;
@@ -433,7 +400,9 @@
   border-radius: 20px;
 }
 .pro-wallet-modal h2 {
-  font: 32px Georgia;
+  font-size: 24px;
+  font-weight: 600;
+  margin-top: 0;
 }
 .pro-loading {
   display: grid;
@@ -520,9 +489,6 @@
   .pro-camera {
     bottom: 93px;
   }
-  .pro-welcome {
-    width: 340px;
-  }
   .pro-panel {
     top: 102px;
     right: 18px;
@@ -542,9 +508,6 @@
   .pro-brand {
     font-size: 14px;
     padding: 9px 12px;
-  }
-  .pro-brand small {
-    font-size: 6px;
   }
   .pro-top > div {
     gap: 5px;
@@ -566,17 +529,6 @@
   .pro-nav button {
     font-size: 11px;
     padding: 12px 8px;
-  }
-  .pro-welcome {
-    left: 15px;
-    right: 15px;
-    bottom: 98px;
-    width: auto;
-    padding: 24px;
-    max-width: 360px;
-  }
-  .pro-welcome h1 {
-    font-size: 36px;
   }
   .pro-panel {
     top: 85px;
@@ -607,10 +559,7 @@
     width: calc(100% - 30px);
   }
   .pro-panel h2 {
-    font-size: 30px;
-  }
-  .pro-top .pro-brand small {
-    letter-spacing: 1px;
+    font-size: 24px;
   }
 }
 @media (prefers-reduced-motion: reduce) {

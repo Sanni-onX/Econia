@@ -53,14 +53,11 @@ export function ProfessionalRefunds({
   if (amount === "0" && !issue) return null;
   return (
     <section className="pro-work-card">
-      <h3>Available contract refunds</h3>
+      <h3>Refunds</h3>
       <p>
         {formatNear(amount)} {network === "mainnet" ? "NEAR" : "testnet NEAR"}
       </p>
-      <p className="pro-small">
-        Unused funding excess is held for your wallet. Withdrawal requires your
-        approval and network gas.
-      </p>
+      <p className="pro-small">Withdrawal requires wallet approval and gas.</p>
       <button disabled={busy || amount === "0"} onClick={withdraw}>
         Withdraw in wallet
       </button>

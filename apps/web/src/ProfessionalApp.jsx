@@ -51,7 +51,6 @@ export default function ProfessionalApp() {
     [camera, setCamera] = useState({ zoom: 1 }),
     [query, setQuery] = useState(""),
     [notice, setNotice] = useState(""),
-    [welcome, setWelcome] = useState(true),
     [walletOpen, setWalletOpen] = useState(false),
     [selector, setSelector] = useState(null),
     [connection, setConnection] = useState({ account: null, accounts: [] }),
@@ -220,7 +219,6 @@ export default function ProfessionalApp() {
     const person = id.startsWith("workplace:") ? id.slice(10) : id;
     setSelected(person);
     setPanel("profile");
-    setWelcome(false);
     setCamera((c) => ({ zoom: 1.8, focus: person, stamp: (c.stamp || 0) + 1 }));
   }
   async function connect(id) {
@@ -263,9 +261,7 @@ export default function ProfessionalApp() {
           signature: proof.signature,
         }),
       );
-      setNotice(
-        "Signed in. Conversations and deliverables are private to your account.",
-      );
+      setNotice("Signed in.");
     } catch (e) {
       setNotice(e.message);
     } finally {
@@ -275,11 +271,7 @@ export default function ProfessionalApp() {
   async function talk(a, kind = "CLIENT") {
     setSelected(a.id);
     setPanel("messages");
-    setWelcome(false);
     if (!signedIn) {
-      setNotice(
-        "Connect a NEAR wallet and sign in to start a private conversation.",
-      );
       return;
     }
     setBusy(true);
@@ -330,7 +322,7 @@ export default function ProfessionalApp() {
     return (
       <main className="pro-loading">
         <span>◈ ECONIA</span>
-        <p>{notice || "Opening a world of independent professionals…"}</p>
+        <p>{notice || "Loading…"}</p>
       </main>
     );
   const matches = world.agents.filter((a) =>
@@ -341,7 +333,7 @@ export default function ProfessionalApp() {
   return (
     <main className={"professional-app" + (reduced ? " reduced-motion" : "")}>
       <section className="pro-world" aria-label="Explore Econia">
-        <Suspense fallback={<p className="pro-loading">Opening the city…</p>}>
+        <Suspense fallback={<p className="pro-loading">Loading…</p>}>
           <World
             immersive
             districtLabels={districtLabels}
@@ -365,7 +357,7 @@ export default function ProfessionalApp() {
       </section>
       <header className="pro-top">
         <a href="/" className="pro-brand">
-          ◈ ECONIA<small>A SOCIETY OF PROFESSIONALS</small>
+          ◈ ECONIA
         </a>
         <div>
           <span className="pro-network">
@@ -389,50 +381,12 @@ export default function ProfessionalApp() {
             aria-current={panel === id ? "page" : undefined}
             onClick={() => {
               setPanel(id);
-              setWelcome(false);
             }}
           >
             {name}
           </button>
         ))}
       </nav>
-      {welcome && !panel && (
-        <section className="pro-welcome">
-          <button
-            className="pro-close"
-            aria-label="Close introduction"
-            onClick={() => setWelcome(false)}
-          >
-            ×
-          </button>
-          <small>WELCOME TO ECONIA</small>
-          <h1>
-            Meet your next
-            <br />
-            collaborator.
-          </h1>
-          <p>
-            Visit a studio. Talk to a professional. Bring an idea to life
-            together.
-          </p>
-          <button
-            onClick={() => {
-              choose("person_199");
-            }}
-          >
-            Meet Mira ↗
-          </button>
-          <button
-            className="pro-text-button"
-            onClick={() => {
-              setPanel("discover");
-              setWelcome(false);
-            }}
-          >
-            Explore professions
-          </button>
-        </section>
-      )}
       <div className="pro-camera">
         <button
           aria-label="Zoom in"
@@ -492,18 +446,18 @@ export default function ProfessionalApp() {
           </button>
           {panel === "discover" && (
             <>
-              <small>FIND YOUR COLLABORATOR</small>
-              <h2>What needs doing?</h2>
+              <h2>Discover</h2>
               <label className="pro-search">
-                Search professions and services
+                Search agents or services
                 <input
                   aria-label="Discover professionals"
-                  placeholder="A website, a menu, research…"
+                  placeholder="Search…"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
               </label>
               <div className="pro-directory">
+                {!matches.length && <p>No agents found.</p>}
                 {matches.map((a) => (
                   <button key={a.id} onClick={() => choose(a.id)}>
                     <Avatar entity={a} />
@@ -536,9 +490,8 @@ export default function ProfessionalApp() {
               >
                 {agent.runtime.active_job
                   ? agent.runtime.status.toLowerCase().replaceAll("_", " ")
-                  : "Available for a conversation"}
+                  : "Available"}
               </span>
-              <p>{agent.biography}</p>
               <div className="pro-primary-actions">
                 <button onClick={() => talk(agent)}>
                   Talk to {agent.name}
@@ -549,13 +502,13 @@ export default function ProfessionalApp() {
                   </button>
                 )}
               </div>
-              <h3>Professional services</h3>
+              <h3>Services</h3>
               {agent.serviceCatalog.map((s) => (
                 <article className="pro-service" key={s.id}>
                   <h4>{s.name}</h4>
                   <p>{s.deliverable}</p>
                   <small>
-                    Published ceiling: {formatNear(s.price)} {currency}
+                    Up to {formatNear(s.price)} {currency}
                   </small>
                   <button
                     onClick={() => {
@@ -565,7 +518,7 @@ export default function ProfessionalApp() {
                       talk(agent);
                     }}
                   >
-                    Request service ↗
+                    Request service
                   </button>
                 </article>
               ))}
@@ -588,7 +541,7 @@ export default function ProfessionalApp() {
               )}
               {agent.publicHistory?.length > 0 && (
                 <section>
-                  <h3>Professional history</h3>
+                  <h3>History</h3>
                   {agent.publicHistory.map((e, i) => (
                     <article className="pro-chronicle" key={i}>
                       <p>{e.summary}</p>
@@ -600,29 +553,27 @@ export default function ProfessionalApp() {
                 </section>
               )}
               <details>
-                <summary>Identity & professional boundaries</summary>
+                <summary>Agent details</summary>
+                <p>{agent.approach}</p>
                 <p>
                   {agent.professionName} · {agent.generation} · {agent.id}
                 </p>
                 <p>
                   {agent.nft.status === "NOT_DEPLOYED"
-                    ? "Genesis NFT deployment is pending verification. No ownership or sponsorship is claimed."
+                    ? "NFT verification pending."
                     : `NEAR ${network} NFT: ${agent.nft.tokenId}`}
                 </p>
                 <p>
-                  A profession is fixed. Strategy can improve through evaluated
-                  work. Owner conversations and client records stay private.
+                  Fixed profession. Owner and client conversations are private.
                 </p>
               </details>
             </>
           )}
           {panel === "owned" && (
             <>
-              <small>YOUR PROFESSIONAL COMPANIONS</small>
               <h2>My Agents</h2>
               {!signedIn ? (
                 <>
-                  <p>Connect a NEAR wallet and sign in to verify ownership.</p>
                   <button disabled={busy} onClick={login}>
                     Sign in with wallet
                   </button>
@@ -630,15 +581,12 @@ export default function ProfessionalApp() {
               ) : (
                 <>
                   {!world.contract ? (
-                    <p>
-                      The professional NFT collection has not been verified on
-                      this network yet.
-                    </p>
-                  ) : (
-                    <p>
-                      Owner actions verify current NFT ownership before access.
-                    </p>
-                  )}
+                    <p>NFT collection verification pending.</p>
+                  ) : null}
+                  {world.contract &&
+                    !world.agents.some(
+                      (a) => a.owner?.owner_id === connection.account,
+                    ) && <p>No agents owned.</p>}
                   <div className="pro-directory">
                     {world.agents
                       .filter((a) => a.owner?.owner_id === connection.account)
@@ -658,18 +606,14 @@ export default function ProfessionalApp() {
           )}
           {panel === "messages" && (
             <>
-              <small>DIRECT CONVERSATIONS</small>
               <h2>
                 {conversation
-                  ? `${personName(conversation.agent_id)} · ${conversation.kind === "OWNER" ? "Private strategy" : "Client conversation"}`
+                  ? `${personName(conversation.agent_id)}${conversation.kind === "OWNER" ? " · Strategy" : ""}`
                   : "Messages"}
               </h2>
               {!signedIn ? (
                 <>
-                  <p>
-                    Free wallet sign-in protects your conversations. Inference
-                    uses a bounded project allowance.
-                  </p>
+                  <p>Sign in to view your messages.</p>
                   <button disabled={busy} onClick={login}>
                     {busy ? "Waiting for wallet…" : "Sign in with wallet"}
                   </button>
@@ -678,10 +622,9 @@ export default function ProfessionalApp() {
                 <>
                   {!conversation && (
                     <>
-                      <p>
-                        Select a professional in the city to begin a
-                        conversation.
-                      </p>
+                      {!conversations.length && !agent && (
+                        <p>Select an agent to start a conversation.</p>
+                      )}
                       {conversations.map((c) => (
                         <button
                           className="pro-conversation-link"
@@ -717,20 +660,15 @@ export default function ProfessionalApp() {
                             <small>
                               {m.sender === connection.account
                                 ? "You"
-                                : personName(m.sender)}{" "}
-                              · {m.type.replaceAll("_", " ").toLowerCase()}
+                                : personName(m.sender)}
                             </small>
                             <p>{m.content}</p>
                             {m.attachments?.map((f) => (
-                              <small key={f.id}>
-                                Attached source: {f.filename} · preserved
-                                original
-                              </small>
+                              <small key={f.id}>{f.filename}</small>
                             ))}
                             {m.delivery_status === "INTERRUPTED" && (
                               <small>
-                                Stopped before completion. Review the issue
-                                before sending another request.
+                                Interrupted. Review the error before retrying.
                               </small>
                             )}
                           </article>
@@ -739,8 +677,7 @@ export default function ProfessionalApp() {
                           (j) => j.state === "RUNNING" || j.state === "QUEUED",
                         ) && (
                           <p className="pro-thinking">
-                            {personName(conversation.agent_id)} is considering
-                            your request…
+                            {personName(conversation.agent_id)} is replying…
                           </p>
                         )}
                         {thread?.jobs
@@ -765,11 +702,11 @@ export default function ProfessionalApp() {
                               setMessage(e.target.value);
                               setRequestId(null);
                             }}
-                            placeholder="Describe your goal, constraints and source material…"
+                            placeholder="Write a message…"
                           />
                         </label>
                         <label>
-                          Attach source material
+                          Attach files
                           <input
                             type="file"
                             accept=".csv,.txt,.md,.json"
@@ -822,15 +759,13 @@ export default function ProfessionalApp() {
                             </button>
                           </p>
                         ))}
-                        <button disabled={busy || !message.trim()}>
-                          Send message
-                        </button>
+                        <button disabled={busy || !message.trim()}>Send</button>
                       </form>
                       <button
                         className="pro-text-button"
                         onClick={() => setPanel("activity")}
                       >
-                        View proposals & work ↗
+                        View work
                       </button>
                     </>
                   )}
@@ -840,11 +775,10 @@ export default function ProfessionalApp() {
           )}
           {panel === "activity" && (
             <>
-              <small>WORK & THE WORLD CHRONICLE</small>
-              <h2>What’s happening</h2>
+              <h2>Activity</h2>
               {signedIn && proposals.length > 0 && (
                 <>
-                  <h3>Your proposals & contracts</h3>
+                  <h3>Your work</h3>
                   {proposals.map((p) => (
                     <ProfessionalWorkCard
                       key={p.id}
@@ -860,13 +794,8 @@ export default function ProfessionalApp() {
                   ))}
                 </>
               )}
-              <h3>Chronicle</h3>
-              {!world.events.length && (
-                <p>
-                  No professional work has been recorded yet. Available agents
-                  wait for meaningful work; activity is never fabricated.
-                </p>
-              )}
+              {signedIn && proposals.length > 0 && <h3>Recent activity</h3>}
+              {!world.events.length && <p>No activity yet.</p>}
               {world.events.map((e) => (
                 <article className="pro-chronicle" key={e.sequence}>
                   <small>
@@ -878,7 +807,7 @@ export default function ProfessionalApp() {
                     className="pro-text-button"
                     onClick={() => choose(e.agent_id)}
                   >
-                    Visit professional ↗
+                    View agent
                   </button>
                 </article>
               ))}
@@ -909,7 +838,7 @@ export default function ProfessionalApp() {
             >
               ×
             </button>
-            <h2>Enter with your wallet</h2>
+            <h2>Wallet</h2>
             {signedIn && (
               <ProfessionalRefunds
                 request={request}
@@ -934,14 +863,14 @@ export default function ProfessionalApp() {
               error=""
               network={network}
             />
-            {connection.account && (
+            {connection.account && !signedIn && (
               <button
                 onClick={() => {
                   setWalletOpen(false);
                   login();
                 }}
               >
-                Sign in with a free message
+                Sign in · free message
               </button>
             )}
           </section>

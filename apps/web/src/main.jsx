@@ -22,9 +22,9 @@ function Boot() {
         {issue}. Reload to retry.
       </main>
     );
-  if (!ready) return <main className="pro-boot">Opening Econia…</main>;
+  if (!ready) return <main className="pro-boot">Loading…</main>;
   return (
-    <Suspense fallback={<main className="pro-boot">Opening Econia…</main>}>
+    <Suspense fallback={<main className="pro-boot">Loading…</main>}>
       <ProfessionalApp />
     </Suspense>
   );

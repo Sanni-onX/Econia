@@ -23,13 +23,8 @@ export function WalletChoices({
     <div className="wallet-choices">
       <div className="wallet-network">
         <i /> NEAR {network.toUpperCase()}{" "}
-        <span>
-          {network === "mainnet" ? "Native NEAR" : "Test assets only"}
-        </span>
+        {network !== "mainnet" && <span>Test assets only</span>}
       </div>
-      <p className="wallet-network-help">
-        Choose NEAR {network} inside your wallet.
-      </p>
       {connection.account && (
         <section className="wallet-connected-card">
           <small>
@@ -64,11 +59,9 @@ export function WalletChoices({
       )}
       <div className="wallet-picker-heading">
         <strong>
-          {connection.account ? "Switch wallet" : "Choose your wallet"}
+          {connection.account ? "Switch wallet" : "Choose wallet"}
         </strong>
-        <span>
-          {loading ? "Preparing wallets…" : "Your keys stay in your wallet"}
-        </span>
+        {loading && <span>Loading…</span>}
       </div>
       <div className="wallet-picker-list">
         {walletChoices.map((choice) => {
@@ -108,15 +101,10 @@ export function WalletChoices({
                   </span>
                 )}
                 <span>
-                  <strong>
-                    {choice.name}
-                    {choice.id === "nightly" && <em>NEW</em>}
-                  </strong>
-                  <small>
-                    {connecting === choice.id
-                      ? `Waiting for ${choice.name}…`
-                      : choice.description}
-                  </small>
+                  <strong>{choice.name}</strong>
+                  {connecting === choice.id && (
+                    <small>Waiting for approval…</small>
+                  )}
                 </span>
                 <span className="wallet-choice-status">
                   {selected
@@ -143,9 +131,8 @@ export function WalletChoices({
       </div>
       {connecting && connecting !== "disconnect" && (
         <p className="wallet-pending" role="status">
-          Approve the connection in{" "}
-          {walletChoices.find((w) => w.id === connecting)?.name}. If your wallet
-          is locked, unlock it there.
+          Unlock {walletChoices.find((w) => w.id === connecting)?.name} and
+          approve the connection.
         </p>
       )}
       {error && (
@@ -154,9 +141,7 @@ export function WalletChoices({
         </p>
       )}
       <p className="wallet-connection-note">
-        Connecting lets Econia read your public account. Spending and signed
-        strategy changes require a separate wallet approval. Following people
-        needs no wallet.
+        Transactions require separate wallet approval.
       </p>
     </div>
   );

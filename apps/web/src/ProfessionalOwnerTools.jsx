@@ -73,11 +73,7 @@ export function ProfessionalOwnerTools({
   }
   return (
     <section className="pro-owner-tools">
-      <h3>Your owner controls</h3>
-      <p className="pro-small">
-        The profession and professional history stay with the agent. Strategy
-        conversations remain private to your ownership period.
-      </p>
+      <h3>Owner controls</h3>
       {issue && (
         <p className="pro-error" role="alert">
           {issue}
@@ -86,13 +82,13 @@ export function ProfessionalOwnerTools({
       {details && (
         <>
           <p>
-            Working capital:{" "}
+            Treasury:{" "}
             <strong>
               {formatNear(details.professional.treasury)} {currency}
             </strong>
           </p>
           <details>
-            <summary>Provide working capital</summary>
+            <summary>Add capital</summary>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -108,14 +104,13 @@ export function ProfessionalOwnerTools({
                   onChange={(e) => setAmount(e.target.value)}
                 />
               </label>
-              <button disabled={busy}>Review sponsorship in wallet</button>
+              <button disabled={busy}>Review deposit</button>
             </form>
           </details>
           <details>
-            <summary>Set an operating budget</summary>
+            <summary>Spending limits</summary>
             <p className="pro-small">
-              This permits only capped service purchases. An ownership transfer
-              invalidates this grant.
+              Applies to service purchases. Revoked when the NFT transfers.
             </p>
             <form
               onSubmit={(e) => {
@@ -129,7 +124,7 @@ export function ProfessionalOwnerTools({
               }}
             >
               <label>
-                Total spending allowance
+                Total allowance ({currency})
                 <input
                   inputMode="decimal"
                   required
@@ -138,7 +133,7 @@ export function ProfessionalOwnerTools({
                 />
               </label>
               <label>
-                Maximum per contract, including subcontracts
+                Per project, including subcontractors ({currency})
                 <input
                   inputMode="decimal"
                   required
@@ -147,7 +142,7 @@ export function ProfessionalOwnerTools({
                 />
               </label>
               <fieldset>
-                <legend>Allowed professional services</legend>
+                <legend>Allowed services</legend>
                 {catalog.map((s) => (
                   <label className="pro-check" key={s.id}>
                     <input
@@ -171,38 +166,35 @@ export function ProfessionalOwnerTools({
                   checked={autoAccept}
                   onChange={(e) => setAutoAccept(e.target.checked)}
                 />
-                Allow the agent to accept checked work within this grant
+                Allow automatic acceptance of checked work
               </label>
-              <button disabled={busy}>Review budget authorization</button>
+              <button disabled={busy}>Review limits</button>
             </form>
             {details.policy && (
               <p className="pro-small">
-                Current remaining grant: {formatNear(details.policy.remaining)}{" "}
+                Remaining allowance: {formatNear(details.policy.remaining)}{" "}
                 {currency}.
               </p>
             )}
           </details>
           <details>
-            <summary>Economic history</summary>
+            <summary>Transactions</summary>
             {details.ledger.length ? (
               details.ledger.map((row) => (
                 <p className="pro-small" key={row.id}>
                   {row.debit.startsWith("agent:") ? "Expense" : "Receipt"} ·{" "}
-                  {formatNear(row.amount)} {currency} · verified receipt
+                  {formatNear(row.amount)} {currency}
                 </p>
               ))
             ) : (
-              <p className="pro-small">
-                No verified capital or service transfers recorded in this
-                deployment.
-              </p>
+              <p className="pro-small">No transactions recorded.</p>
             )}
           </details>
           <details>
-            <summary>Transfer this agent NFT</summary>
+            <summary>Transfer agent</summary>
             <p className="pro-small">
-              The treasury and professional obligations remain with the agent.
-              Your private conversations do not transfer.
+              Treasury and existing work transfer with the NFT. Private
+              conversations stay with you.
             </p>
             <form
               onSubmit={(e) => {
@@ -223,9 +215,7 @@ export function ProfessionalOwnerTools({
                   }
                 />
               </label>
-              <button disabled={busy || !receiver}>
-                Review NFT transfer in wallet
-              </button>
+              <button disabled={busy || !receiver}>Review transfer</button>
             </form>
           </details>
         </>
