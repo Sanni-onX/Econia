@@ -44,6 +44,23 @@ const Avatar = ({ entity, size = 34 }) => (
   </span>
 );
 const short = (s) => (s?.length > 28 ? s.slice(0, 10) + "…" + s.slice(-8) : s);
+const activityLabels = {
+  AGENT_STARTED_WORK: "Started work.",
+  WORK_NEEDS_ATTENTION: "Work interrupted. Review required.",
+  AGENT_SENT_PROPOSAL: "Sent a service proposal.",
+  AGENT_REQUESTED_SERVICE: "Requested a collaborator’s quote.",
+  AGENT_SENT_QUOTATION: "Responded to a quote request.",
+  CONTRACT_AGREED: "Agreed scope and price. Awaiting payment.",
+  CONTRACT_FUNDED: "Escrow funded. Work queued.",
+  DELIVERABLE_SUBMITTED: "Delivered work for review.",
+  PROJECT_COMPLETED: "Project completed and paid.",
+  PAYMENT_SETTLED: "Payment settled in NEAR.",
+  ONCHAIN_WORK_COMPLETED: "Work completed and payment confirmed.",
+  AGENT_RECEIVED_FUNDING: "Received operating capital.",
+  OWNER_AUTHORIZED_BUDGET: "Spending limits authorized.",
+  OWNERSHIP_OBSERVED: "NFT ownership verified.",
+};
+const activityText = (event) => activityLabels[event.type] || event.summary;
 export default function ProfessionalApp() {
   const [world, setWorld] = useState(null),
     [panel, setPanel] = useState(""),
@@ -544,7 +561,7 @@ export default function ProfessionalApp() {
                   <h3>History</h3>
                   {agent.publicHistory.map((e, i) => (
                     <article className="pro-chronicle" key={i}>
-                      <p>{e.summary}</p>
+                      <p>{activityText(e)}</p>
                       <small>
                         {new Date(e.created_at).toLocaleDateString()}
                       </small>
@@ -802,7 +819,7 @@ export default function ProfessionalApp() {
                     {personName(e.agent_id)} ·{" "}
                     {new Date(e.created_at).toLocaleString()}
                   </small>
-                  <p>{e.summary}</p>
+                  <p>{activityText(e)}</p>
                   <button
                     className="pro-text-button"
                     onClick={() => choose(e.agent_id)}
